@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>一张圣诞卡片</title>
+
+  <!-- 分享预览（尽量克制，不用emoji） -->
+  <meta property="og:title" content="一张圣诞卡片" />
+  <meta property="og:description" content="点开就知道，不长。" />
+  <meta property="og:type" content="website" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <div class="wrap">
+    <div class="card" id="card" aria-label="圣诞卡片">
+      <!-- 正面 -->
+      <section class="panel front" aria-label="卡片正面">
+        <div class="frontTop">
+          <div class="seal" aria-hidden="true"></div>
+          <div class="frontText">
+            <div class="kicker">To</div>
+            <h1 id="toName">你</h1>
+            <p class="small">我偷偷塞了一点小彩蛋进去。</p>
+          </div>
+        </div>
+
+        <button class="openBtn" id="openBtn">打开卡片</button>
+
+        <div class="hintLine">
+          <span>（手机也能玩）</span>
+          <span class="dot" aria-hidden="true"></span>
+          <span>（不需要登录/不收集信息）</span>
+        </div>
+      </section>
+
+      <!-- 内页 -->
+      <section class="panel inside" aria-label="卡片内页">
+        <header class="insideHeader">
+          <div class="titleBlock">
+            <h2 id="headline">圣诞快乐</h2>
+            <p id="subline">先做两件事：点亮树，再拆礼物。</p>
+          </div>
+
+          <div class="headerBtns">
+            <button class="chip" id="drawBtn">抽一句</button>
+            <button class="chip" id="shareBtn">分享</button>
+            <button class="chip ghost" id="closeBtn" title="合上">合上</button>
+          </div>
+        </header>
+
+        <div class="grid">
+          <!-- 树：可点亮 -->
+          <div class="treeCard" aria-label="点亮圣诞树">
+            <div class="treeTop">
+              <div class="treeLabel">点亮圣诞树</div>
+              <div class="progress" id="progress">0/7</div>
+            </div>
+
+            <div class="treeArea" id="treeArea">
+              <!-- 简洁树形（SVG底图） -->
+              <svg class="treeSvg" viewBox="0 0 240 260" role="img" aria-label="圣诞树">
+                <defs>
+                  <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="rgba(255,255,255,0.14)"/>
+                    <stop offset="1" stop-color="rgba(255,255,255,0.03)"/>
+                  </linearGradient>
+                </defs>
+                <path d="M120 18
+                         C107 36, 84 60, 64 78
+                         C92 80, 98 88, 88 104
+                         C112 104, 116 116, 104 130
+                         C132 130, 136 142, 120 160
+                         C150 160, 154 176, 134 190
+                         C166 190, 170 206, 144 222
+                         L96 222
+                         C70 206, 74 190, 104 190
+                         C84 176, 88 160, 120 160
+                         C98 142, 102 130, 120 130
+                         C98 116, 104 104, 120 104
+                         C102 88, 108 80, 120 78
+                         C108 60, 133 36, 120 18 Z"
+                      fill="url(#g1)" stroke="rgba(255,255,255,0.10)" />
+                <rect x="106" y="222" width="28" height="26" rx="8" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.10)"/>
+                <!-- 顶部星星（装饰，不点） -->
+                <path d="M120 30 L126 44 L142 46 L130 56 L133 72 L120 64 L107 72 L110 56 L98 46 L114 44 Z"
+                      fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.12)"/>
+              </svg>
+
+              <!-- 可点亮的小灯（别太AI感：不用emoji） -->
+              <button class="ornament" style="--x:50%;--y:34%" aria-label="灯1"></button>
+              <button class="ornament" style="--x:38%;--y:46%" aria-label="灯2"></button>
+              <button class="ornament" style="--x:62%;--y:46%" aria-label="灯3"></button>
+              <button class="ornament" style="--x:33%;--y:60%" aria-label="灯4"></button>
+              <button class="ornament" style="--x:67%;--y:60%" aria-label="灯5"></button>
+              <button class="ornament" style="--x:42%;--y:72%" aria-label="灯6"></button>
+              <button class="ornament" style="--x:58%;--y:72%" aria-label="灯7"></button>
+            </div>
+
+            <p class="micro">把灯点满，会发生一点小事。</p>
+          </div>
+
+          <!-- 礼物：更好看的CSS礼物盒 -->
+          <div class="giftCard" aria-label="拆礼物">
+            <div class="giftTop">
+              <div class="giftLabel">拆礼物</div>
+              <button class="chip tiny" id="giftBtn">拆开</button>
+            </div>
+
+            <button class="gift" id="gift" aria-label="礼物盒">
+              <span class="lid"></span>
+              <span class="bow" aria-hidden="true"></span>
+              <span class="body"></span>
+              <span class="ribbonV" aria-hidden="true"></span>
+              <span class="ribbonH" aria-hidden="true"></span>
+            </button>
+
+            <div class="messageBox" id="messageBox" aria-live="polite">
+              <div class="msgTitle" id="msgTitle">小提示</div>
+              <div class="msgText" id="msgText">先点亮树也行，先拆礼物也行。反正你开心就行。</div>
+            </div>
+
+            <div class="inputRow">
+              <input id="nameInput" type="text" placeholder="生成专属：输入TA的名字（可空）" maxlength="12" />
+              <button class="chip" id="makeLinkBtn">复制链接</button>
+            </div>
+            <p class="micro">发 QQ：复制后直接粘贴就行。</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" aria-live="polite"></div>
+
+  <script src="main.js"></script>
+</body>
+</html>
